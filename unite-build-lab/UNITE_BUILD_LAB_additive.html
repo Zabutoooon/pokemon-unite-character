@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポケモンユナイト　キャラ図鑑</title>
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--panel2:#f0f4f8;--text:#182230;--muted:#667085;--accent:#2563eb;--accent2:#dbeafe;--danger:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;line-height:1.6}
+header{padding:28px 16px 22px;text-align:center;background:#fff;border-bottom:1px solid #e5e7eb}
+header h1{margin:0;font-size:clamp(25px,5vw,36px);letter-spacing:.01em;font-weight:750}
+header p{color:var(--muted);margin:6px 0 0;font-size:14px}
+.wrap{max-width:1040px;margin:auto;padding:22px 16px 48px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 22px}
+.btn,button{border:1px solid #dbe1e8;border-radius:10px;padding:10px 15px;background:#fff;color:var(--text);font:inherit;font-weight:650;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover,button:hover{background:#f3f6fb;border-color:#b8c4d3}
+.btn.active,button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--panel);border:1px solid #e5eaf0;border-radius:14px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #15223808}
+.filters{display:grid;grid-template-columns:1fr 180px;gap:10px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d7dee8;border-radius:9px;background:#fff;color:var(--text);font:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#7aa7f8;box-shadow:0 0 0 3px #2563eb18}
+textarea{min-height:80px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #e3e8ef;border-radius:13px;padding:16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:#9bbcf8;box-shadow:0 4px 14px #1e3a8a0c}
+.mon{font-size:30px}
+.type{display:inline-block;background:#eef2f7;color:#475467;padding:3px 9px;border-radius:6px;font-size:12px;margin:3px 4px 3px 0}
+.muted{color:var(--muted)}
+.detail h2{margin-top:0}
+.builds{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.build{background:#f8fafc;border:1px solid #e7edf4;border-radius:10px;padding:14px}
+.build h3{margin:0 0 8px;color:#1d4ed8;font-size:16px}.preserve-lines{white-space:pre-line}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.formgrid .wide{grid-column:1/-1}
+.hidden{display:none!important}
+.notice{padding:12px;border-radius:9px;background:#f1f5f9;color:#334155;margin:10px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.result{border:1px solid #bfdbfe;background:#eff6ff;padding:15px;border-radius:12px;margin-top:12px}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:28px}
+@media(max-width:600px){.filters,.formgrid,.row{grid-template-columns:1fr}.wrap{padding:14px 12px 36px}.panel{padding:14px}.nav button{flex:1;min-width:100px}.grid{grid-template-columns:1fr 1fr;gap:9px}.card{padding:12px}.card h3{font-size:16px}}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>ポケモンユナイト　キャラ図鑑</h1><p>ポケモンのビルド・キャラ診断・立ち回り</p></header>
+<main class="wrap">
+<div class="nav"><button class="btn active" data-view="home">ポケモン一覧</button><button class="btn" data-view="diagnosis">キャラ診断</button><button class="btn" data-view="admin">編集者ログイン</button></div>
+<section id="homeView">
+<div class="panel"><div class="filters"><input id="search" placeholder="ポケモン名・役割で検索"><select id="roleFilter"><option value="">すべての役割</option><option>アタック型</option><option>ディフェンス型</option><option>スピード型</option><option>バランス型</option><option>サポート型</option></select></div><p class="muted" id="count"></p></div>
+<div id="pokemonGrid" class="grid"></div>
+<div id="detail" class="panel detail hidden"></div>
+</section>
+<section id="diagnosisView" class="hidden">
+<div class="panel"><h2>キャラ診断</h2><p class="muted">好みのプレイスタイルから、相性のよいポケモンを診断します。登録されたタグ・役割をもとにした簡易おすすめです。</p>
+<div class="formgrid" style="margin-top:12px">
+<label>レベル<select id="diagLevel"><option value="初心者向け">初心者向け</option><option value="中級者向け">中級者向け</option><option value="上級者向け">上級者向け</option></select></label>
+<label>従来の重視したいこと<select id="diagStyle"><option value="damage">ダメージを出したい</option><option value="survive">生存・耐久を重視</option><option value="support">味方を支援したい</option><option value="mobility">移動・機動力を重視</option></select></label>
+<label>追加の重視したいこと<select id="diagNewStyle"><option value="">指定しない</option><option value="disrupt">敵を妨害したい</option><option value="melee_damage">近接で継続的にダメージ</option><option value="burst">瞬間火力で素早く倒したい</option></select></label>
+<label>従来の得意な立ち回り<select id="diagLane"><option value="front">前線で戦う</option><option value="back">後方から攻撃</option><option value="objective">野生ポケモン・ゴールを重視</option><option value="team">味方と連携</option></select></label>
+<label class="wide">追加のプレイスタイル<select id="diagNewLane"><option value="">指定しない</option><option value="early_advantage">序盤から有利を作りたい</option><option value="late_comeback">終盤で逆転したい</option></select></label>
+</div><button class="primary" id="runDiag" style="margin-top:14px">診断する</button><div id="diagResult"></div></div>
+</section>
+<section id="adminView" class="hidden">
+<div class="panel"><h2>編集者専用ページ</h2><p class="muted">閲覧者はログインできても編集権限はありません。編集権限はデータベース側でも1つのユーザーIDに限定します。</p>
+<div id="loginBox"><label>編集者メールアドレス<input id="email" type="email" autocomplete="username"></label><label style="display:block;margin-top:10px">パスワード<input id="password" type="password" autocomplete="current-password"></label><div class="actions"><button class="primary" id="login">ログイン</button></div></div>
+<div id="editorBox" class="hidden"><p id="editorStatus" class="notice"></p><div class="formgrid">
+<label>ポケモン名<input id="fName" placeholder="例：ピカチュウ"></label><label>表示アイコン<input id="fIcon" placeholder="例：⚡"></label>
+<label>役割<select id="fRole"><option>アタック型</option><option>ディフェンス型</option><option>スピード型</option><option>バランス型</option><option>サポート型</option></select></label><label>難易度<select id="fDifficulty"><option>初心者向け</option><option>中級者向け</option><option>上級者向け</option></select></label>
+<label class="wide">特徴<textarea id="fIntro" placeholder="キャラクターの特徴"></textarea></label><label>おすすめ技1<input id="fMove1"></label><label>おすすめ技2<input id="fMove2"></label><label>持ち物<textarea id="fItems" rows="3" placeholder="きあいのハチマキ\nするどいツメ"></textarea></label><label>バトルアイテム<textarea id="fBattle" rows="3" placeholder="だっしゅつボタン\nスピーダー"></textarea></label><label class="wide">立ち回りのコツ<textarea id="fTips"></textarea></label><label class="wide">診断タグ（タグを追加する。カンマ区切りで入力）<textarea id="fTags" rows="2" placeholder="damage,mobility,disrupt,early_advantage"></textarea></label>
+</div><div class="actions"><button class="primary" id="save">新規登録 / 保存</button><button id="newEntry">新規入力</button><button id="logout">ログアウト</button></div><p class="muted">編集対象：<span id="editingId">新規</span></p><div id="adminList"></div></div>
+</div></section>
+<div class="footer">本サイトは非公式ファンサイトです。ゲーム内の仕様・環境は更新により変わる場合があります。<br>　</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Supabaseプロジェクトの設定値に置き換えてください。公開用anon/publishable keyのみを使用します。
+const SUPABASE_URL = "https://bosknnirkzzntsycohee.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_m2-U4nagRfbiqV9xQsIJhw_7RGZ0_NZ";
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
+const db = configured ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+let records=[], currentUser=null, editingId=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showView(name){document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));['home','diagnosis','admin'].forEach(v=>$(v+'View').classList.toggle('hidden',v!==name));}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function sampleData(){return [{id:'demo-pika',name:'ピカチュウ',icon:'⚡',role:'アタック型',difficulty:'初心者向け',intro:'遠距離から攻撃し、相手を妨害する立ち回りが得意なキャラクター。※内容は編集用サンプルです。',move1:'おすすめ技を入力',move2:'おすすめ技を入力',items:'持ち物を入力',battle:'バトルアイテムを入力',tips:'味方と位置を合わせ、無理に前へ出すぎない。実際の技・環境に合わせて編集してください。',tags:['damage','survive','support','mobility','disrupt','melee_damage','burst','early_advantage','late_comeback']}]}
+async function loadRecords(){if(!configured){records=sampleData();render();$('editorStatus').textContent='デモ表示中：Supabaseの設定が未入力です。SQLとREADMEを確認してください。';return;}const {data,error}=await db.from('pokemon_builds').select('*').order('name');if(error){records=sampleData();console.error(error);alert('データ読み込みに失敗しました。Supabaseの設定とSQLを確認してください。');}else records=data||[];render();}
+function render(){const q=$('search').value.trim().toLowerCase(),role=$('roleFilter').value;const filtered=records.filter(p=>(!role||p.role===role)&&(!q||(p.name+' '+p.role+' '+(p.intro||'')).toLowerCase().includes(q)));$('count').textContent=`${filtered.length}件`; $('pokemonGrid').innerHTML=filtered.map(p=>`<article class="card" data-id="${esc(p.id)}"><div class="mon">${esc(p.icon||'⭐')}</div><h3>${esc(p.name)}</h3><span class="type">${esc(p.role)}</span><span class="type">${esc(p.difficulty||'')}</span><p class="muted">${esc(p.intro||'')}</p></article>`).join('')||'<p class="muted">該当するポケモンがありません。</p>';document.querySelectorAll('.card[data-id]').forEach(c=>c.onclick=()=>showDetail(c.dataset.id));renderAdminList();}
+$('search').oninput=render;$('roleFilter').onchange=render;
+function showDetail(id){const p=records.find(x=>String(x.id)===String(id));if(!p)return;const d=$('detail');d.classList.remove('hidden');d.innerHTML=`<button id="closeDetail">← 一覧に戻る</button><h2>${esc(p.icon||'⭐')} ${esc(p.name)}</h2><span class="type">${esc(p.role)}</span><span class="type">${esc(p.difficulty||'')}</span><p>${esc(p.intro||'')}</p><div class="builds"><div class="build"><h3>おすすめ技</h3><p>${esc(p.move1||'未登録')}<br>${esc(p.move2||'未登録')}</p></div><div class="build"><h3>持ち物・バトルアイテム</h3><p class="preserve-lines">持ち物：\n${esc(p.items||'未登録')}\n\nバトルアイテム：\n${esc(p.battle||'未登録')}</p></div><div class="build"><h3>立ち回りのコツ</h3><p>${esc(p.tips||'未登録')}</p></div></div>`;$('closeDetail').onclick=()=>d.classList.add('hidden');d.scrollIntoView({behavior:'smooth',block:'start'});}
+$('runDiag').onclick=()=>{
+const level=$('diagLevel').value,style=$('diagStyle').value,newStyle=$('diagNewStyle').value,lane=$('diagLane').value,newLane=$('diagNewLane').value;
+if(!records.length){$('diagResult').innerHTML='<p class="notice">診断できるポケモンが登録されていません。</p>';return;}
+const roleHints={front:['ディフェンス型','バランス型'],back:['アタック型'],objective:['スピード型','バランス型'],team:['サポート型']};
+const scored=records.map(p=>{
+let score=0;const tags=Array.isArray(p.tags)?p.tags:[];
+// 既存の診断条件・役割ボーナスを維持
+if(p.difficulty===level)score+=4;
+if(tags.includes(style))score+=4;
+if(tags.includes(lane))score+=4;
+if(style==='support'&&p.role==='サポート型')score+=3;
+if(style==='survive'&&p.role==='ディフェンス型')score+=3;
+if(style==='damage'&&p.role==='アタック型')score+=2;
+if(style==='mobility'&&p.role==='スピード型')score+=3;
+if((roleHints[lane]||[]).includes(p.role))score+=2;
+// 追加タグは既存条件に加算。選択しなければ加点しない
+if(newStyle&&tags.includes(newStyle))score+=4;
+if(newLane&&tags.includes(newLane))score+=4;
+if(newStyle==='disrupt'&&p.role==='サポート型')score+=2;
+if(newStyle==='melee_damage'&&p.role==='バランス型')score+=2;
+if(newStyle==='burst'&&p.role==='アタック型')score+=2;
+return {p,score};
+}).sort((a,b)=>b.score-a.score).slice(0,3);
+const cards=scored.map(({p})=>`<div class="build"><h3>${esc(p.icon||'⭐')} ${esc(p.name)} <span class="type">${esc(p.role||'')}</span></h3><p><b>おすすめ技：</b>${esc(p.move1||'未登録')} / ${esc(p.move2||'未登録')}</p><p class="preserve-lines"><b>持ち物：</b>\n${esc(p.items||'未登録')}\n\n<b>バトルアイテム：</b>\n${esc(p.battle||'未登録')}</p><p class="preserve-lines"><b>立ち回り：</b>\n${esc(p.tips||'未登録')}</p></div>`).join('');
+const newStyleText=newStyle||'指定なし',newLaneText=newLane||'指定なし';
+$('diagResult').innerHTML=`<div class="result"><h3>診断結果：おすすめポケモン</h3><p>従来の条件を維持し、追加タグの条件も加えて候補を表示します。</p><div class="builds">${cards}</div><p class="muted">診断条件：${esc(level)} / 旧重視項目：${esc(style)} / 追加重視項目：${esc(newStyleText)} / 旧立ち回り：${esc(lane)} / 追加プレイスタイル：${esc(newLaneText)}。登録された難易度・タグ・役割をもとに候補を表示しています。</p></div>`;
+};
+$('login').onclick=async()=>{if(!db){alert('まずSupabaseの設定を行ってください。');return;}const {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error){alert('ログインできませんでした：'+error.message);return;}currentUser=data.user;await updateAuthUI();};
+async function updateAuthUI(){if(!db)return;const {data}=await db.auth.getUser();currentUser=data.user;$('loginBox').classList.toggle('hidden',!!currentUser);$('editorBox').classList.toggle('hidden',!currentUser);if(currentUser){const {data:role}=await db.rpc('is_site_editor');const isEditor=role===true;$('editorBox').classList.toggle('hidden',!isEditor);$('editorStatus').textContent=isEditor?'編集者としてログイン中です。':'閲覧権限のみです。編集はできません。';} }
+$('logout').onclick=async()=>{await db.auth.signOut();currentUser=null;editingId=null;clearForm();await updateAuthUI();};
+function clearForm(){['fName','fIcon','fIntro','fMove1','fMove2','fItems','fBattle','fTips','fTags'].forEach(id=>$(id).value='');$('fRole').value='アタック型';$('fDifficulty').value='初心者向け';editingId=null;$('editingId').textContent='新規';}
+$('newEntry').onclick=clearForm;
+$('save').onclick=async()=>{if(!db||!currentUser){alert('編集者ログインが必要です。');return;}const payload={name:$('fName').value.trim(),icon:$('fIcon').value.trim(),role:$('fRole').value,difficulty:$('fDifficulty').value,intro:$('fIntro').value,move1:$('fMove1').value,move2:$('fMove2').value,items:$('fItems').value,battle:$('fBattle').value,tips:$('fTips').value,tags:$('fTags').value.split(',').map(x=>x.trim()).filter(Boolean)};if(!payload.name){alert('ポケモン名を入力してください。');return;}let res=editingId?await db.from('pokemon_builds').update(payload).eq('id',editingId):await db.from('pokemon_builds').insert(payload);if(res.error){alert('保存できませんでした：'+res.error.message);return;}await loadRecords();clearForm();alert('保存しました。');};
+function renderAdminList(){if(!$('adminList'))return;$('adminList').innerHTML=records.map(p=>`<div class="notice" style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span>${esc(p.icon||'⭐')} ${esc(p.name)}</span><button data-edit="${esc(p.id)}">編集</button></div>`).join('');document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const p=records.find(x=>String(x.id)===b.dataset.edit);if(!p)return;editingId=p.id;$('editingId').textContent=p.name;const map={fName:'name',fIcon:'icon',fIntro:'intro',fMove1:'move1',fMove2:'move2',fItems:'items',fBattle:'battle',fTips:'tips'};Object.entries(map).forEach(([a,k])=>$(a).value=p[k]||'');$('fRole').value=p.role||'アタック型';$('fDifficulty').value=p.difficulty||'初心者向け';$('fTags').value=(p.tags||[]).join(',');window.scrollTo({top:0,behavior:'smooth'});});}
+if(db){db.auth.onAuthStateChange(()=>setTimeout(updateAuthUI,0));}loadRecords().then(updateAuthUI);
+</script>
+</body></html>
